@@ -1,0 +1,87 @@
+﻿@using ASPFinalProject.Models
+@model IEnumerable<ASPFinalProject.Models.EnrollmentRequest>
+
+@{
+    ViewData["Title"] = "Панель заявок студентів";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark">@ViewData["Title"]</h2>
+    <p class="text-muted">Переглядайте, схвалюйте або відхиляйте запити студентів на зарахування до ваших відкритих навчальних курсів.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="background-color: var(--bg-oat-cream); color: var(--text-almond-dark);">
+        <strong>Операція успішна:</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+    </div>
+}
+
+<div class="card shadow-sm p-4" style="background-color: var(--bg-oat-cream); border: 1px solid var(--border-flesh-nude) !important;">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-cozy">
+            <thead>
+                <tr>
+                    <th>Ім'я студента</th>
+                    <th>Email</th>
+                    <th>Обраний курс</th>
+                    <th>Дата подачі</th>
+                    <th>Поточний статус</th>
+                    <th class="text-end" style="min-width: 280px;">Дії з перевірки</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Наразі жодної заявки від студентів на ваші курси не зареєстровано.</td>
+                    </tr>
+                }
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-dark">@request.Student.FirstName @request.Student.LastName</td>
+                        <td class="text-muted small">@request.Student.Email</td>
+                        <td><span class="fw-bold text-dark" style="color: var(--text-almond-dark);">@request.Course.Title</span></td>
+                        <td class="text-muted small">@request.RequestDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            @{
+                                string badgeClass = request.Status == RequestStatus.Pending ? "bg-warning text-dark" :
+                                request.Status == RequestStatus.Approved ? "bg-success text-white" : "bg-danger text-white";
+                                string statusUkrainian = request.Status == RequestStatus.Pending ? "Очікує" :
+                                request.Status == RequestStatus.Approved ? "Схвалено" : "Відхилено";
+                            }
+                            <span class="badge @badgeClass py-2 px-3 rounded-pill fw-bold">
+                                @statusUkrainian
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @if (request.Status == RequestStatus.Pending)
+                            {
+                                <div class="d-flex flex-column gap-2 align-items-end">
+                                    <form asp-area="Teacher" asp-controller="Request" asp-action="Approve" asp-route-id="@request.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success fw-bold px-4 py-2 rounded-3 text-white">Зарахувати студента</button>
+                                    </form>
+
+                                    <form asp-area="Teacher" asp-controller="Request" asp-action="Reject" asp-route-id="@request.Id" method="post" class="d-inline border p-2 rounded-3 bg-white shadow-sm" style="max-width: 260px; border-color: var(--border-flesh-nude) !important;">
+                                        <div class="input-group input-group-sm mb-1">
+                                            <input type="text" name="comment" class="form-control form-control-sm border-0 bg-light" placeholder="Причина відмови..." required />
+                                            <button type="submit" class="btn btn-danger fw-bold px-3">Відхилити</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-muted small italic p-2 bg-white rounded-3 border d-inline-block text-start shadow-xs" style="border-color: var(--border-flesh-nude) !important;">
+                                    <strong>Залишений відгук:</strong> @(string.IsNullOrEmpty(request.AdminComment) ? "Немає коментаря" : request.AdminComment)
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

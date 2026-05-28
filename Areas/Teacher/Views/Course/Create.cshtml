@@ -1,0 +1,49 @@
+﻿@model ASPFinalProject.DTOs.CourseCreateEditDTO
+
+@{
+    bool isEdit = Model.Id != Guid.Empty;
+    ViewData["Title"] = "Створення нового навчального курсу";
+}
+
+<div class="container mt-4">
+    <div class="card p-5 shadow-sm mx-auto" style="max-width: 800px; background-color: var(--bg-oat-cream); border: 1px solid var(--border-flesh-nude);">
+        <h2 class="fw-bold mb-4 text-dark text-center">@ViewData["Title"]</h2>
+        <hr style="border-top: 1px solid var(--border-flesh-nude);" />
+
+        <form asp-area="Teacher" asp-controller="Course" asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+
+            <div class="form-group mb-3">
+                <label asp-for="Title" class="control-label fw-bold mb-1">Назва курсу</label>
+                <input asp-for="Title" class="form-control" placeholder="наприклад, Поглиблені принципи архітектури C#" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label fw-bold mb-1">Детальний опис</label>
+                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Опишіть очікування від курсу, цільову аудиторію, теми..."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                <label asp-for="IsActive" class="form-check-label fw-bold ms-2">Курс активний / відкритий для реєстрації</label>
+            </div>
+
+            <div class="form-group d-flex gap-2">
+                <button type="submit" class="btn btn-cozy-primary px-4">@(isEdit ? "Зберегти зміни" : "Опублікувати курс")</button>
+                <a asp-area="Teacher" asp-controller="Course" asp-action="Index" class="btn btn-cozy-secondary px-4">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Teach&Learn</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ASPFinalProject.styles.css" asp-append-version="true" />
+
+
+    <style>
+        :root {
+            --bg-milky-white: #FFFDF9;
+            --bg-oat-cream: #F7F1E7;
+            --border-flesh-nude: #E6D6C3;
+            --text-almond-dark: #665440;
+            --text-muted-taupe: #968370;
+            --accent-cozy-clay: #C88A75;
+            --accent-clay-hover: #B5745F;
+        }
+
+        body {
+            background-color: var(--bg-milky-white);
+            color: var(--text-almond-dark);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .navbar-cozy {
+            background-color: var(--bg-oat-cream) !important;
+            border-bottom: 2px solid var(--border-flesh-nude);
+        }
+
+        .navbar-brand, .nav-link-cozy {
+            color: var(--text-almond-dark) !important;
+            font-weight: 600;
+        }
+
+            .nav-link-cozy:hover {
+                color: var(--accent-cozy-clay) !important;
+            }
+
+        .card, .table-cozy {
+            background-color: var(--bg-oat-cream) !important;
+            border: 1px solid var(--border-flesh-nude) !important;
+            border-radius: 12px;
+        }
+
+        th {
+            background-color: var(--border-flesh-nude) !important;
+            color: var(--text-almond-dark) !important;
+        }
+
+        .btn-cozy-primary {
+            background-color: var(--accent-cozy-clay);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            padding: 8px 20px;
+        }
+
+            .btn-cozy-primary:hover {
+                background-color: var(--accent-clay-hover);
+                color: white;
+            }
+
+        .btn-cozy-secondary {
+            background-color: transparent;
+            color: var(--text-muted-taupe);
+            border: 1px solid var(--border-flesh-nude);
+            border-radius: 8px;
+        }
+
+            .btn-cozy-secondary:hover {
+                background-color: var(--border-flesh-nude);
+                color: var(--text-almond-dark);
+            }
+
+        .footer-cozy {
+            background-color: var(--bg-oat-cream);
+            border-top: 1px solid var(--border-flesh-nude);
+            color: var(--text-muted-taupe);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-cozy box-shadow mb-4">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand text-uppercase tracking-wider" asp-area="" asp-controller="Account" asp-action="Index">Teach&Learn</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-cozy fw-bold text-danger" asp-area="Admin" asp-controller="Admin" asp-action="Index">⚙️ Керування користувачами</a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Teacher"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-cozy" asp-area="Teacher" asp-controller="Course" asp-action="Index">📚 Мої курси</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-cozy" asp-area="Teacher" asp-controller="Request" asp-action="Index">📥 Вхідні заявки</a>
+                                </li>
+                            }
+                            else if (User.IsInRole("Student"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-cozy" asp-area="Student" asp-controller="Dashboard" asp-action="Index">🔍 Досліди свої курси</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <div class="d-flex align-items-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="me-3 small text-muted">Вітаємо, <strong>@User.Identity.Name</strong>!</span>
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-cozy-secondary">Вийти</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-sm btn-cozy-secondary me-2">Увійти</a>
+                            <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-sm btn-cozy-primary">Приєднатися</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container px-4">
+        <main role="main" class="pb-5">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer-cozy text-center py-3 fixed-bottom">
+        <div class="container small">
+            &copy; @DateTime.UtcNow.Year - Teach&Learn. Створено Анастасією Бойко
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="/_framework/aspnetcore-browser-refresh.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

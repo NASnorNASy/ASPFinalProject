@@ -1,0 +1,22 @@
+﻿@{
+    ViewData["Title"] = "Ласкаво просимо";
+}
+
+<div class="container mt-5 py-5 text-center">
+    <div class="p-5 mb-4 card shadow-sm text-center mx-auto" style="max-width: 800px;">
+        <h1 class="display-5 fw-bold text-dark mb-3">Ласкаво просимо до вашого затишного освітнього всесвіту</h1>
+        <p class="col-md-10 fs-5 text-secondary mx-auto mb-4">Зареєструйтеся або увійдіть у систему, щоб зручно керувати навчальними процесами, завданнями та відстежувати курси.</p>
+
+        <div class="d-flex justify-content-center gap-3">
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-cozy-primary btn-lg px-4">Розпочати сьогодні</a>
+                <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-cozy-secondary btn-lg px-4">Увійти</a>
+            }
+            else
+            {
+                <span class="text-muted italic small">Доступ до системи повністю авторизовано. Використовуйте панель навігації вище, щоб перейти до свого робочого простору.</span>
+            }
+        </div>
+    </div>
+</div>

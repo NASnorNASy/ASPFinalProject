@@ -1,0 +1,86 @@
+﻿@using ASPFinalProject.Models
+@model IEnumerable<ASPFinalProject.DTOs.CourseDTO>
+
+@{
+    ViewData["Title"] = "Доступні навчальні програми";
+    var studentRequests = ViewBag.StudentRequests as Dictionary<Guid, RequestStatus> ?? new Dictionary<Guid, RequestStatus>();
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark">@ViewData["Title"]</h2>
+    <p class="text-muted">Досліджуйте активні класи та обирайте програму, щоб розпочати свою подорож у навчання.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="background-color: var(--bg-oat-cream); color: var(--text-almond-dark);">
+        <strong>Успішно!</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert" style="background-color: var(--bg-oat-cream); color: #b54a4a;">
+        <strong>Увага:</strong> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+    </div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @if (!Model.Any())
+    {
+        <div class="col-12 text-center py-5">
+            <h4 class="text-muted">Наразі немає доступних курсів, відкритих для реєстрації.</h4>
+        </div>
+    }
+
+    @foreach (var course in Model)
+    {
+        bool hasApplied = studentRequests.TryGetValue(course.Id, out RequestStatus status);
+
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0" style="background-color: var(--bg-oat-cream); border: 1px solid var(--border-flesh-nude) !important;">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold text-dark mb-1">@course.Title</h5>
+                    <h6 class="card-subtitle mb-3 text-muted small">Викладач: @course.TeacherName</h6>
+
+                    <p class="card-text text-secondary small flex-grow-1">
+                        @(course.Description.Length > 160 ? course.Description.Substring(0, 157) + "..." : course.Description)
+                    </p>
+
+                    <div class="mt-3 pt-3 border-top" style="border-top: 1px solid var(--border-flesh-nude) !important;">
+                        @if (!hasApplied)
+                        {
+                            <form asp-area="Student" asp-controller="Dashboard" asp-action="JoinCourse" method="post" class="w-100">
+                                <input type="hidden" name="courseId" value="@course.Id" />
+                                <button type="submit" class="btn btn-cozy-primary w-100 fw-bold py-2">Приєднатися до курсу</button>
+                            </form>
+                        }
+                        else
+                        {
+                            switch (status)
+                            {
+                                case RequestStatus.Pending:
+                                    <div class="alert alert-warning text-center py-2 mb-0 small fw-bold rounded-3 text-dark border-0">
+                                        ⏳ Заявка очікує перевірки
+                                    </div>
+                                    break;
+                                case RequestStatus.Approved:
+                                    <div class="alert alert-success text-center py-2 mb-0 small fw-bold rounded-3 text-white border-0 bg-success">
+                                        ✅ Ви зараховані на курс
+                                    </div>
+                                    break;
+                                case RequestStatus.Rejected:
+                                    <div class="alert alert-danger text-center py-2 mb-0 small fw-bold rounded-3 text-white border-0 bg-danger" title="Перевірте коментарі викладача у вхідних.">
+                                        ❌ Заявку відхилено
+                                    </div>
+                                    break;
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

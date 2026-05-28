@@ -1,0 +1,64 @@
+﻿@model IEnumerable<ASPFinalProject.DTOs.CourseDTO>
+
+@{
+    ViewData["Title"] = "Мої навчальні програми";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark">@ViewData["Title"]</h2>
+    <div class="d-inline-flex gap-2">
+        <a asp-area="Teacher" asp-controller="Course" asp-action="Create" class="btn btn-cozy-primary">Створити новий курс</a>
+        <a asp-area="Teacher" asp-controller="Request" asp-action="Index" class="btn btn-cozy-secondary">Переглянути вхідні заявки</a>
+    </div>
+</div>
+
+<div class="card shadow-sm p-4" style="background-color: var(--bg-oat-cream); border: 1px solid var(--border-flesh-nude) !important;">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 table-cozy">
+            <thead>
+                <tr>
+                    <th>Назва курсу</th>
+                    <th>Короткий опис</th>
+                    <th>Статус</th>
+                    <th>Дата створення</th>
+                    <th class="text-center">Доступні дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Ви ще не створили жодного навчального курсу.</td>
+                    </tr>
+                }
+                @foreach (var program in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-dark">@program.Title</td>
+                        <td class="text-secondary small">
+                            @(program.Description.Length > 80 ? program.Description.Substring(0, 77) + "..." : program.Description)
+                        </td>
+                        <td>
+                            @{
+                                string badgeClass = program.IsActive ? "bg-success text-white" : "bg-secondary text-white";
+                                string statusUkrainian = program.IsActive ? "Активний" : "Закритий";
+                            }
+                            <span class="badge @badgeClass py-2 px-3 rounded-pill fw-bold">
+                                @statusUkrainian
+                            </span>
+                        </td>
+                        <td class="text-muted small">@program.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="text-center">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-area="Teacher" asp-controller="Course" asp-action="Edit" asp-route-id="@program.Id" class="btn btn-sm btn-warning fw-bold px-3">Редагувати</a>
+                                <form asp-area="Teacher" asp-controller="Course" asp-action="Delete" asp-route-id="@program.Id" method="post" onsubmit="return confirm('Підтверджуєте повне видалення цього курсу? Усі пов’язані заявки студентів також будуть видалені.');">
+                                    <button type="submit" class="btn btn-sm btn-danger fw-bold px-3">Видалити</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
